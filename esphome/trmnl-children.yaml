@@ -1,0 +1,7 @@
+packages:
+  common: !include trmnl-family.yaml
+  secure_ota: !include v6-secure-ota.yaml
+substitutions:
+  hybrid_clock: "true"
+  hybrid_sleep: "true"
+  panel_full_update_every: "60"

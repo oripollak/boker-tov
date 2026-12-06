@@ -1,0 +1,27 @@
+# Kit B only; generate Rubik masks before compilation. Use private local secrets.
+packages:
+  common: !include trmnl-family.yaml
+  secure_ota: !include parents-secure-ota.yaml
+substitutions:
+  panel_name: trmnl-parents
+  panel_friendly_name: TRMNL Parents
+  pixels_entity: sensor.trmnl_parents_pixels
+  runtime_entity: sensor.trmnl_parents_runtime_config
+  hybrid_clock: "true"
+  hybrid_sleep: "true"
+  panel_full_update_every: "60"
+  hybrid_maintenance: "false"
+  clock_sync_internal: "false"
+esp32:
+  framework:
+    sdkconfig_options:
+      CONFIG_RTC_CLK_SRC_INT_8MD256: "y"
+button:
+  - platform: template
+    name: Refresh Content
+    on_press:
+      - lambda: id(key1_pending) = true;
+esphome:
+  platformio_options:
+    build_flags:
+      - -DTRMNL_PARENTS=1

@@ -1,0 +1,12 @@
+trmnl_family_screen:
+  local_clock: true
+  data_entity: sensor.trmnl_family_display
+  weather_entity: null
+  school_children: ["ילד א", "ילד ב"]
+  younger_children:
+    - {name: "ילדה ג", place: "גן לדוגמה", icon: butterfly}
+    - {name: "ילד ד", place: "מעון לדוגמה", icon: bear}
+  panel_ack_entity: sensor.trmnl_family_last_frame
+  runtime_config_ack_entity: sensor.trmnl_family_runtime_config_applied
+  refresh_request_entity: sensor.trmnl_family_key1_refresh_request
+  battery_sample_entity: sensor.trmnl_family_battery_sample

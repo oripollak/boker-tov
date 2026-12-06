@@ -1,0 +1,21 @@
+# Optional package; include in the LOCAL device YAML only after securely retrieving
+# the existing API key into local secrets.yaml. Never commit that key.
+# Requires ESPHome >= 2026.9, project target 2026.11.0.
+api:
+  encryption:
+    key: !secret trmnl_api_key
+
+ota:
+  - platform: esphome
+    encryption:
+    on_begin:
+      then:
+        - lambda: |-
+            id(ota_active) = true;
+            id(ota_maintenance).start(millis());
+    on_error:
+      then:
+        - lambda: |-
+            id(ota_active) = false;
+            id(ota_maintenance).start(millis());
+    # Successful OTA reboots automatically. Keep the guard active until reboot.

@@ -1,0 +1,116 @@
+# Add this as a Home Assistant package or merge each top-level section.
+# Replace all sensor.example_* entities before using real timetable data.
+trmnl_family_screen:
+  local_clock: true
+  weather_entity: null
+  school_children: ["ילד א", "ילד ב"]
+  # Replace placeholders with the actual HA calendar entity IDs and child names.
+  # personal_calendars:
+  #   "ילד א": calendar.child_a
+  #   "ילד ב": calendar.child_b
+  #   "ילדה ג": calendar.child_c
+  #   "ילד ד": calendar.child_d
+  # personal_calendar_refresh_minutes: 30
+  # battery_sample_entity: sensor.trmnl_family_battery_sample
+  # runtime_config_ack_entity: sensor.trmnl_family_runtime_config_applied  # verify actual entity ID
+  # local_clock: true  # Requires matching hybrid-clock firmware
+  # refresh_request_entity: sensor.trmnl_family_key1_refresh_request  # verify actual entity ID
+  # health_notifications: true  # Opt in after live verification; HA-local notices only
+  younger_children:
+    - name: "ילדה ג"
+      place: "גן"
+      icon: butterfly
+    - name: "ילד ד"
+      place: "מעון"
+      icon: bear
+
+template:
+  - sensor:
+      - name: TRMNL Family Display
+        unique_id: trmnl_family_display
+        state: "{{ now().date().isoformat() }}"
+        attributes:
+          frame: >-
+            v1|
+            {%- set today = now().date() -%}
+            {%- set school_day = ((today.weekday() + 1) % 7) + 1 -%}
+            {%- set tomorrow = today + timedelta(days=1) -%}
+            {%- set next_school_day = ((tomorrow.weekday() + 1) % 7) + 1 -%}
+            {%- set children = [
+              dict(name='ילד א', sources=[
+                dict(entity='sensor.example_first_timetable', name='בית ספר', holidays='sensor.example_school_holidays_count'),
+                dict(entity='sensor.example_enrichment_timetable', name='מחוננים', holidays='sensor.example_enrichment_holidays_count')]),
+              dict(name='ילד ב', sources=[
+                dict(entity='sensor.example_second_timetable', name='בית ספר', holidays='sensor.example_school_holidays_count')])
+            ] -%}
+            {%- set result = namespace(children=[]) -%}
+            {%- for child in children -%}
+              {%- set child_data = namespace(lessons=[], tomorrow_lessons=[], events=[], incomplete=[], has_activities=false) -%}
+              {%- for source in child.sources -%}
+                {%- set week = state_attr(source.entity, 'weekly_schedule') -%}
+                {%- set school = namespace(closed=false, tomorrow_closed=false) -%}
+                {%- set holiday_items = state_attr(source.holidays, 'items') or [] -%}
+                {%- for holiday in holiday_items -%}
+                  {%- set start = (holiday.start or '')[:10] -%}
+                  {%- set end = (holiday.end or holiday.start or '')[:10] -%}
+                  {%- if start and end and end >= today.isoformat() and holiday.name -%}
+                    {%- if start <= today.isoformat() and state_attr(source.holidays, 'source_status') == 'ok'
+                        and not state_attr(source.holidays, 'data_stale') -%}
+                      {%- set school.closed = true -%}
+                    {%- endif -%}
+                    {%- if start <= tomorrow.isoformat() <= end and state_attr(source.holidays, 'source_status') == 'ok'
+                        and not state_attr(source.holidays, 'data_stale') -%}
+                      {%- set school.tomorrow_closed = true -%}
+                    {%- endif -%}
+                    {%- set child_data.events = child_data.events + [dict(date=start, end=end, name=holiday.name,
+                        type='holiday', source=source.name, stale=(state_attr(source.holidays, 'data_stale') == true
+                          or state_attr(source.holidays, 'source_status') != 'ok'))] -%}
+                  {%- endif -%}
+                {%- endfor -%}
+                {%- if not week or state_attr(source.entity,'source_status') != 'ok'
+                    or state_attr(source.entity,'data_stale') or not state_attr(source.entity,'weekly_schedule_complete') -%}
+                  {%- set child_data.incomplete = child_data.incomplete + [source.name] -%}
+                {%- endif -%}
+                {%- if week and not school.closed -%}
+                  {%- for day in week if day.day | int(0) == school_day -%}
+                    {%- for lesson in day.lessons -%}
+                      {%- set child_data.lessons = child_data.lessons + [dict(period=lesson.lesson,
+                          name=lesson.subject, source=source.name, weeks=lesson.get('weeks'))] -%}
+                    {%- endfor -%}
+                  {%- endfor -%}
+                {%- endif -%}
+                {%- if week and not school.tomorrow_closed -%}
+                  {%- for day in week if day.day | int(0) == next_school_day -%}
+                    {%- for lesson in day.lessons -%}
+                      {%- set child_data.tomorrow_lessons = child_data.tomorrow_lessons + [dict(period=lesson.lesson,
+                          name=lesson.subject, source=source.name, weeks=lesson.get('weeks'))] -%}
+                    {%- endfor -%}
+                  {%- endfor -%}
+                {%- endif -%}
+                {%- set device = device_id(source.entity) -%}
+                {%- if device -%}
+                  {%- for entity in device_entities(device) if entity.startswith('sensor.') -%}
+                    {%- set activities = state_attr(entity, 'pending') -%}
+                    {%- set stale = state_attr(entity, 'data_stale') == true -%}
+                    {%- if activities is iterable and activities is not string -%}
+                      {%- if state_attr(entity, 'source_status') == 'ok' and not stale -%}
+                        {%- set child_data.has_activities = true -%}
+                      {%- endif -%}
+                      {%- for activity in activities -%}
+                        {%- set start = (activity.start or '')[:10] -%}
+                        {%- if start and start >= today.isoformat() and activity.title -%}
+                          {%- set child_data.events = child_data.events + [dict(date=start, name=activity.title,
+                              type='activity', source=source.name, stale=stale)] -%}
+                        {%- endif -%}
+                      {%- endfor -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                {%- endif -%}
+              {%- endfor -%}
+              {%- set result.children = result.children + [dict(name=child.name, lessons=child_data.lessons,
+                  events=(child_data.events | selectattr('date', 'le', (today + timedelta(days=7)).isoformat()) | sort(attribute='date')), incomplete=child_data.incomplete,
+                  has_activities=child_data.has_activities,
+                  tomorrow=dict(date=tomorrow.isoformat(), lessons=child_data.tomorrow_lessons,
+                      incomplete=child_data.incomplete, events=(child_data.events | selectattr('type', 'eq', 'holiday') | list)))] -%}
+            {%- endfor -%}
+            {{- dict(date=today.isoformat(), hebrew_date=states('sensor.jewish_calendar_date'), children=result.children) | to_json(ensure_ascii=false) -}}

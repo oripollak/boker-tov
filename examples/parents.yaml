@@ -1,0 +1,18 @@
+trmnl_family_screen:
+  children_enabled: false
+  parents:
+    names: ["הורה א׳", "הורה ב׳"]
+    panel_ack_entity: sensor.trmnl_parents_last_frame
+    runtime_config_ack_entity: sensor.trmnl_parents_runtime_config_applied
+    refresh_request_entity: sensor.trmnl_parents_key1_refresh_request
+    battery_sample_entity: sensor.trmnl_parents_battery_sample
+    # Optional per-name mapping. Replace entity IDs before enabling.
+    # personal_calendars:
+    #   "הורה א׳": calendar.example_parent
+    # family_calendar: calendar.example_family
+    # birthdays_calendar: calendar.example_birthdays
+    # weather_entity: weather.example_daily
+    # sources:
+    #   travel: sensor.example_travel_minutes
+    #   fx_boi: sensor.example_representative_rates
+    # light_entities: [light.example_living_room]

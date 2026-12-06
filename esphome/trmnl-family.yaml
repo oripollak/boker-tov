@@ -1,0 +1,408 @@
+substitutions:
+  panel_name: trmnl-family
+  panel_friendly_name: TRMNL Family
+  pixels_entity: sensor.trmnl_family_pixels
+  runtime_entity: sensor.trmnl_runtime_config
+  hybrid_clock: "false"
+  hybrid_sleep: "false"
+  hybrid_maintenance: "false"
+  clock_sync_internal: "true"
+  panel_full_update_every: "15"
+  battery_adc_gain: "2.0"
+  battery_adc_offset: "0.0"
+
+esphome:
+  name: ${panel_name}
+  friendly_name: ${panel_friendly_name}
+  on_boot:
+    priority: 900
+    then:
+      - lambda: |-
+          if (${hybrid_clock}) esphome::epaper_spi::TRMNLHybridRuntime::prepare_key1();
+
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [trmnl_clock_panel]
+
+trmnl_clock_panel: {}
+
+esp32:
+  board: esp32-s3-devkitc-1
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      CONFIG_RTC_CLK_SRC_INT_8MD256: "y"
+
+logger:
+  level: INFO
+
+wifi:
+  id: panel_wifi
+  reboot_timeout: 0s
+
+improv_serial:
+
+provisioning:
+  timeout: 15min
+
+api:
+  id: panel_api
+  encryption:
+  reboot_timeout: 0s
+
+time:
+  - platform: homeassistant
+    id: israel_time
+    timezone: Asia/Jerusalem
+    on_time_sync:
+      then:
+        - lambda: |-
+            id(clock_synchronized) = true;
+            id(last_clock_sync_ms) = millis();
+            #ifdef TRMNL_PARENTS
+            id(clock_sync).publish_state(std::to_string(id(israel_time).now().timestamp));
+            #endif
+
+spi:
+  clk_pin: GPIO7
+  mosi_pin: GPIO9
+
+globals:
+  - id: clock_synchronized
+    type: bool
+    initial_value: "false"
+  - id: last_clock_sync_ms
+    type: uint32_t
+    initial_value: "0"
+  - id: key1_pending
+    type: bool
+    initial_value: "false"
+  - id: runtime_settings
+    type: trmnl_runtime::ConfigStore
+  - id: ota_active
+    type: bool
+    initial_value: "false"
+  - id: ota_maintenance
+    type: trmnl_battery::MaintenanceWindow
+  - id: battery_schedule
+    type: trmnl_battery::SampleSchedule
+  - id: pixels
+    type: 'std::array<uint8_t, 48000>'
+  - id: pending_frame
+    type: std::string
+  - id: last_attempt
+    type: uint32_t
+    initial_value: '0'
+  - id: pending_quarter
+    type: std::string
+  - id: displayed_quarter
+    type: std::string
+
+output:
+  - platform: gpio
+    id: battery_enable
+    pin: GPIO6
+
+binary_sensor:
+  - platform: gpio
+    id: key1
+    internal: true
+    use_interrupt: false
+    pin:
+      number: GPIO2
+      inverted: true
+      mode: INPUT
+    filters:
+      - delayed_on_off: 25ms
+    on_press:
+      - lambda: |-
+          if (${hybrid_clock} && !id(ota_active)) id(key1_pending) = true;
+
+sensor:
+  - platform: adc
+    id: battery_adc
+    pin: GPIO1
+    attenuation: 12db
+    samples: 16
+    sampling_mode: avg
+    update_interval: never
+    internal: true
+  - platform: template
+    id: battery_adc_voltage
+    name: Battery ADC Input
+    entity_category: diagnostic
+    device_class: voltage
+    unit_of_measurement: V
+    accuracy_decimals: 3
+    update_interval: never
+  - platform: template
+    id: battery_voltage
+    name: Battery Voltage
+    device_class: voltage
+    unit_of_measurement: V
+    accuracy_decimals: 2
+    update_interval: never
+  - platform: template
+    id: battery_percent
+    name: Battery Percentage
+    device_class: battery
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    update_interval: never
+
+button:
+  - platform: template
+    name: OTA Maintenance 15 min
+    entity_category: config
+    on_press:
+      - lambda: id(ota_maintenance).start(millis());
+
+display:
+  - platform: epaper_spi
+    id: panel
+    model: trmnl-clock-window
+    full_update_every: ${panel_full_update_every}
+    cs_pin: GPIO44
+    dc_pin: GPIO10
+    reset_pin: GPIO38
+    busy_pin:
+      number: GPIO4
+      inverted: true
+    auto_clear_enabled: false
+    update_interval: never
+    lambda: |-
+      if (${hybrid_clock}) {
+        id(panel).draw_hybrid_frame();
+      } else if (!id(pending_frame).empty()) {
+        id(panel).draw_frame(id(pixels).data(), id(pending_quarter) != id(displayed_quarter));
+      }
+
+text_sensor:
+  - platform: template
+    id: clock_sync
+    name: Last Clock Sync
+    entity_category: diagnostic
+    update_interval: never
+    internal: ${clock_sync_internal}
+  - platform: template
+    id: refresh_request
+    name: KEY1 Refresh Request
+    entity_category: diagnostic
+    update_interval: never
+  - platform: homeassistant
+    id: refresh_response
+    entity_id: ${pixels_entity}
+    attribute: refresh_response
+    internal: true
+  - platform: homeassistant
+    id: battery_frame
+    entity_id: ${pixels_entity}
+    attribute: battery_frame
+    internal: true
+  - platform: homeassistant
+    id: runtime_desired
+    entity_id: ${runtime_entity}
+    internal: true
+  - platform: template
+    id: runtime_applied
+    name: Runtime Config Applied
+    entity_category: diagnostic
+    update_interval: never
+  # Epoch + value in one message. HA can distinguish old samples after reconnect.
+  - platform: template
+    id: battery_sample
+    name: Battery Sample
+    entity_category: diagnostic
+    update_interval: never
+  - platform: homeassistant
+    id: part_0
+    entity_id: ${pixels_entity}
+    attribute: part_0
+    internal: true
+    on_value:
+      - script.execute: accept_frame
+  - platform: homeassistant
+    id: part_1
+    entity_id: ${pixels_entity}
+    attribute: part_1
+    internal: true
+    on_value:
+      - script.execute: accept_frame
+  - platform: homeassistant
+    id: part_2
+    entity_id: ${pixels_entity}
+    attribute: part_2
+    internal: true
+    on_value:
+      - script.execute: accept_frame
+  - platform: homeassistant
+    id: part_3
+    entity_id: ${pixels_entity}
+    attribute: part_3
+    internal: true
+    on_value:
+      - script.execute: accept_frame
+  - platform: template
+    id: last_frame
+    name: Last Frame
+    update_interval: never
+
+script:
+  - id: accept_frame
+    mode: restart
+    then:
+      - delay: 150ms
+      - lambda: |-
+          if (id(ota_active) || ${hybrid_clock} || id(panel).is_updating() || id(panel).is_failed() || !id(pending_frame).empty()) return;
+          if (id(panel).status_has_warning() && millis() - id(last_attempt) < 15000U) return;
+          const std::array<const std::string *, 4> parts{
+            &id(part_0).state, &id(part_1).state, &id(part_2).state, &id(part_3).state
+          };
+          const auto &first = *parts[0];
+          constexpr size_t header_size = 22;
+          if (first.size() <= header_size || first[12] != ':' || first[21] != ':') return;
+          const std::string frame = first.substr(0, 12);
+          const std::string quarter = first.substr(13, 8);
+          if (frame == id(last_frame).state && quarter == id(displayed_quarter)) return;
+          constexpr size_t block_size = 12000;
+          constexpr size_t max_compressed_size = block_size + (block_size + 127) / 128;
+          constexpr size_t max_encoded_size = ((max_compressed_size + 2) / 3) * 4;
+          std::vector<uint8_t> compressed(max_compressed_size + 2);
+          size_t written = 0;
+          for (const auto *part : parts) {
+            if (part->size() <= header_size || part->size() > header_size + max_encoded_size ||
+                part->compare(0, header_size, first, 0, header_size) != 0) return;
+            const auto *encoded = reinterpret_cast<const uint8_t *>(part->data() + header_size);
+            const size_t length = base64_decode(encoded, part->size() - header_size, compressed.data(), compressed.size());
+            const size_t block_end = written + block_size;
+            for (size_t read = 0; read < length;) {
+              const uint8_t control = compressed[read++];
+              if (control == 128) return;
+              const size_t count = control < 128 ? control + 1 : 257 - control;
+              if (count > block_end - written) return;
+              auto dest = id(pixels).begin() + written;
+              if (control < 128) {
+                if (count > length - read) return;
+                std::copy_n(compressed.data() + read, count, dest);
+                read += count;
+              } else {
+                if (read == length) return;
+                std::fill_n(dest, count, compressed[read++]);
+              }
+              written += count;
+            }
+            if (written != block_end) return;
+          }
+          id(pending_frame) = frame;
+          id(pending_quarter) = quarter;
+          id(last_attempt) = millis();
+          id(panel).update();
+
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          if (id(ota_active)) {
+            id(key1_pending) = false;
+            return;
+          }
+          const auto now = id(israel_time).now();
+          auto &settings = id(runtime_settings);
+          if (!settings.initialized) {
+            settings.load(static_cast<float>(${battery_adc_gain}), static_cast<float>(${battery_adc_offset}));
+            id(runtime_applied).publish_state(settings.current.wire());
+          }
+          if (${hybrid_clock} && !id(panel).is_updating() && !id(panel_wifi).is_disabled() &&
+              id(panel_api).is_connected_with_state_subscription()) {
+            const int changed = settings.apply(id(runtime_desired).state, millis());
+            if (changed > 0) id(runtime_applied).publish_state(settings.current.wire());
+            if (changed < 0) ESP_LOGW("trmnl_runtime", "Runtime settings persistence failed");
+          }
+          if (settings.wait_for_ack(millis())) return;
+          const auto &cfg = settings.current;
+          const int weekday = (int(now.day_of_week) + 5) % 7; // ESPTime Sunday=1; Monday-first settings
+          const bool day = now.is_valid() && cfg.active(weekday, now.hour);
+          const int64_t wake_seconds = now.is_valid() && !day
+              ? trmnl_runtime::seconds_to_wake(now.timestamp, cfg) : -1;
+          const bool prewake = ${hybrid_clock} && ${hybrid_sleep} && cfg.deep_sleep &&
+              wake_seconds > 0 && wake_seconds <= trmnl_hybrid::MORNING_LEAD_SECONDS;
+          esphome::epaper_spi::TRMNLHybridRuntime *manual_runtime = nullptr;
+          if (${hybrid_clock}) {
+            static esphome::epaper_spi::TRMNLHybridRuntime runtime(
+                *id(panel), id(pixels), *id(panel_wifi), *id(panel_api), *id(last_frame),
+                {id(part_0), id(part_1), id(part_2), id(part_3)}, *id(refresh_request), *id(refresh_response),
+                *id(battery_frame));
+            manual_runtime = &runtime;
+          }
+          bool sample_time_ready = now.is_valid();
+          #ifndef TRMNL_PARENTS
+          // A deep-sleep boot can retain RTC time before HA corrects clock drift.
+          sample_time_ready = sample_time_ready && (!${hybrid_clock} || id(clock_synchronized));
+          #endif
+          const int64_t sample_hour = sample_time_ready
+              ? (int64_t(now.timestamp) + (prewake ? wake_seconds : 0)) / 3600 : -1;
+          const bool subscribed = !id(panel_wifi).is_disabled() && id(panel_api).is_connected_with_state_subscription();
+          const bool manual_sample = manual_runtime && sample_time_ready && id(clock_synchronized) &&
+              subscribed && !id(panel).is_updating() &&
+              manual_runtime->manual_sample_due(millis(), id(last_clock_sync_ms));
+          const bool scheduled_sample = id(battery_schedule).take(sample_hour, day || prewake, subscribed,
+                                         id(panel).is_updating(), id(ota_active));
+          if (manual_sample || scheduled_sample) {
+            if (manual_sample) {
+              manual_runtime->manual_sample_taken();
+              ESP_LOGI("trmnl_runtime", "KEY1 fresh clock sync received; sampling battery");
+            }
+            id(battery_enable).turn_on();
+            delay(10);
+            const float measured = id(battery_adc).sample();
+            id(battery_enable).turn_off();
+            id(battery_adc_voltage).publish_state(measured);
+            const float volts = trmnl_battery::voltage(measured, cfg.gain_milli / 1000.0f, cfg.offset_mv / 1000.0f);
+            const float percent = trmnl_battery::percent(volts);
+            id(battery_voltage).publish_state(volts);
+            id(battery_percent).publish_state(std::isfinite(percent) ? std::round(percent) : NAN);
+            id(battery_sample).publish_state(std::to_string(now.timestamp) + ":" +
+                (std::isfinite(percent) ? std::to_string(int(std::round(percent))) : "invalid"));
+          }
+          const bool maintenance = ${hybrid_maintenance} || id(ota_maintenance).active(millis());
+          if (${hybrid_clock}) {
+            trmnl_hybrid::Clock clock = now.is_valid()
+                ? trmnl_hybrid::Clock{now.timestamp, now.hour, now.minute, now.second}
+                : trmnl_hybrid::Clock{};
+            #ifdef TRMNL_PARENTS
+            clock.clock_only_after_hours = true;
+            clock.clock_sync_due = !id(clock_synchronized) ||
+                millis() - id(last_clock_sync_ms) >= trmnl_hybrid::PARENT_CLOCK_SYNC_INTERVAL_MS;
+            #endif
+            if (now.is_valid()) {
+              clock.wake_hour = cfg.wake[weekday];
+              clock.sleep_hour = cfg.sleep[weekday];
+              clock.clock_minutes = cfg.clock_minutes;
+              clock.content_minutes = cfg.content_minutes;
+              clock.deep_sleep = ${hybrid_sleep} && cfg.deep_sleep;
+              clock.wake_epoch = trmnl_runtime::wake_epoch(now.timestamp, cfg, 0);
+              clock.wake_seconds = wake_seconds;
+            }
+            if (!id(panel).is_updating()) {
+              manual_runtime->tick(clock, ${hybrid_sleep}, maintenance, id(key1_pending));
+              id(key1_pending) = false;
+            }
+            return;
+          }
+          if (id(panel).is_updating() || id(panel).is_failed()) return;
+          if (!id(pending_frame).empty()) {
+            if (!id(panel).status_has_warning()) {
+              id(displayed_quarter) = id(pending_quarter);
+              id(last_frame).publish_state(id(pending_frame));
+            }
+            id(pending_frame).clear();
+          }
+          const auto &first = id(part_0).state;
+          if ((!id(panel).status_has_warning() || millis() - id(last_attempt) >= 15000U) && first.size() > 22 &&
+              (first.compare(0, 12, id(last_frame).state) != 0 ||
+               first.compare(13, 8, id(displayed_quarter)) != 0)) {
+            id(accept_frame).execute();
+          }

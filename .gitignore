@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.esphome/
+.pio/
+secrets.yaml
+.env
+.storage/
+*.bin
+*.elf
+*.log
+*.zip

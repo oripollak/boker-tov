@@ -1,0 +1,47 @@
+configure_runtime:
+  name: TRMNL – הגדרות המסך
+  description: שינוי הגדרות מקומי, נשלח לקיט בחיבור הבא. סדר הימים שני עד ראשון. השמטת שדה שומרת את הערך הקיים.
+  fields:
+    display:
+      name: מסך יעד
+      description: children שומר על ברירת המחדל הקיימת; parents מכוון לקיט B בלבד.
+      default: children
+      selector:
+        select:
+          options: ["children", "parents"]
+    week:
+      name: חלונות פעילות
+      description: שבע מחרוזות HH-HH, מיום שני עד ראשון; 24 פירושו חצות.
+      example: ["06-20", "06-20", "06-20", "06-20", "06-24", "06-20", "06-20"]
+      selector:
+        object:
+    content_minutes:
+      name: רענון תוכן מלא בדקות
+      selector:
+        select:
+          options: ["15", "30", "60", "120", "180"]
+    clock_minutes:
+      name: רענון מחוגים בדקות
+      selector:
+        select:
+          options: ["1", "2", "5", "10", "15"]
+    gain_milli:
+      name: מקדם כיול כפול 1000
+      selector:
+        number:
+          min: 1500
+          max: 2500
+          step: 1
+          mode: box
+    offset_mv:
+      name: היסט כיול במיליוולט
+      selector:
+        number:
+          min: -300
+          max: 300
+          step: 1
+          mode: box
+    deep_sleep:
+      name: שינה עמוקה בלילה
+      selector:
+        boolean:
