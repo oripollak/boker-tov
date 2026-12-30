@@ -1,6 +1,6 @@
 # Third-party notices and licensing status
 
-The project owner approved Option B. See [LICENSE.md](LICENSE.md) for the scoped MIT/GPL policy. Third-party materials retain their own terms; final provenance and rights review remains a release gate.
+The project owner approved Option B. See [LICENSE.md](LICENSE.md) for the scoped MIT/GPL policy. Third-party materials retain their own terms. The owner confirmed that original material was created by or for him and the partial-refresh driver was compared with its Waveshare and pinned ESPHome references before the public beta. This review is not an independent legal certification.
 
 | Material | How it is used | Evidence and terms |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ The project owner approved Option B. See [LICENSE.md](LICENSE.md) for the scoped
 | Pillow 13.0.0 | Image renderer and test dependency. | [MIT-CMU](https://github.com/python-pillow/Pillow/blob/13.0.0/LICENSE). FreeType, HarfBuzz, RAQM and FriBidi are supplied by the rendering environment. |
 | Jinja2 3.1.6, PyYAML 6.0.3, tzdata 2026.6 | Host tests of template data and local Israel time. | [Jinja BSD-3-Clause](https://github.com/pallets/jinja/blob/3.1.6/LICENSE.txt), [PyYAML MIT](https://github.com/yaml/pyyaml/blob/6.0.3/LICENSE), [tzdata package license](https://github.com/python/tzdata/blob/2026.6/LICENSE) (Apache-2.0; underlying time-zone data has its own terms). |
 | Noto Sans Hebrew, Assistant and Rubik | Bundled TTFs. Generated clock masks embed raster output and demo PNGs use rendered glyphs. | Full SIL OFL 1.1 notices in [fonts](custom_components/trmnl_family_screen/fonts/). Preserve the original notices. |
-| Calendar drawings, sample text and PNGs | Renderer-generated output, line drawings, and short authored or adapted educational reading. | No third-party icon files or screenshots are included. Font provenance was verified as described below. Review the provenance and rights of any adapted reading before release. |
+| Calendar drawings, sample text and PNGs | Renderer-generated output, line drawings, and short authored or adapted educational reading. | No third-party icon files or screenshots are included. Font provenance was verified as described below. The owner confirmed the original project material; the educational text contains short factual statements, original paraphrases and jokes. Third-party text is not relicensed. |
 
 ESP-IDF, esptool, libraries installed by ESPHome, private configurations and compiled firmware are outside the source package. If binaries are distributed later, audit the concrete build graph and satisfy its notices and corresponding source requirements first. The runtime accepts market history and rates via independently configured sources. Confirm the applicable provider terms before redistributing any data. Screenshots use fictional quotes.
 
@@ -37,4 +37,4 @@ Rubik a59aeb632df494345a542697c357f608875481b0,
 Rubik OFL 03af63b533942ef3bb9919f81138fde8824d4554.
 
 
-The bundled ESPHome license is also byte-identical to the upstream 2026.11.0 LICENSE (Git blob 215460a32c17c1b9a83c877c828e3ee7db512295). The ha-mashov v1.7.1 MIT attribution and the Waveshare V3.0 notice were checked against upstream text. The licensing policy is approved; the remaining per-file provenance and rights audit is not complete.
+The bundled ESPHome license is also byte-identical to the upstream 2026.11.0 LICENSE (Git blob 215460a32c17c1b9a83c877c828e3ee7db512295). The ha-mashov v1.7.1 MIT attribution and the Waveshare V3.0 notice were checked against upstream text. The project owner has approved this licensing policy and source-only public beta. If a third-party rights concern is identified, report it through the project's security or issue-reporting channel for review and correction.

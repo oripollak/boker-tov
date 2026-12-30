@@ -17,13 +17,13 @@ Boker Tov – Family E-Ink Dashboard was initiated and directed by Ori Pollak, w
 
 ## Driver references and hardware documentation
 
-- [Waveshare team — EPD_7in5_V2.c](https://github.com/waveshareteam/e-Paper/blob/master/STM32/STM32-F103ZET6/User/e-Paper/EPD_7in5_V2.c): documented reference for partial refresh window commands in the local ESPHome driver. Source has a permissive MIT-style notice; retain full relevant original notice where code is reused. Pin exact source revision and determine copied/adapted portions in final audit.
-- [Seeed Studio — TRMNL 7.5-inch OG DIY kit documentation and Arduino examples](https://wiki.seeedstudio.com/ogdiy_kit_works_with_arduino/): hardware pin mapping and local partial-refresh clock examples. Also [ESPHome guide](https://wiki.seeedstudio.com/ogdiy_kit_works_with_esphome/). Distinguish reference from copied code; verify licensing before redistributing any examples.
+- [Waveshare team — EPD_7in5_V2.c](https://github.com/waveshareteam/e-Paper/blob/master/STM32/STM32-F103ZET6/User/e-Paper/EPD_7in5_V2.c): documented reference for partial refresh window commands in the local ESPHome driver. Source has a permissive MIT-style notice; retain full relevant original notice where code is reused. The supplied local driver was compared to the Waveshare reference and pinned ESPHome implementation during the source review; the Waveshare notice is preserved in the package.
+- [Seeed Studio — TRMNL 7.5-inch OG DIY kit documentation and Arduino examples](https://wiki.seeedstudio.com/ogdiy_kit_works_with_arduino/): hardware pin mapping and local partial-refresh clock examples. Also [ESPHome guide](https://wiki.seeedstudio.com/ogdiy_kit_works_with_esphome/). These are hardware references; standalone vendor examples are excluded from distribution.
 - TRMNL and Seeed Studio: credit for the hardware ecosystem, not authorship of this dashboard.
 
 ## Fonts and assets
 
-The source tree includes Noto Sans Hebrew (regular and bold), Assistant and Rubik with separate SIL Open Font License notices alongside them in custom_components/trmnl_family_screen/fonts/. Credit their respective original copyright holders exactly as stated in OFL.txt, Assistant-OFL.txt and Rubik-OFL.txt. Preserve those notices in distribution and check embedded generated font/clock assets. Do not assume font licensing covers other images, icons or models.
+The source tree includes Noto Sans Hebrew (regular and bold), Assistant and Rubik with separate SIL Open Font License notices alongside them in custom_components/trmnl_family_screen/fonts/. Credit their respective original copyright holders exactly as stated in OFL.txt, Assistant-OFL.txt and Rubik-OFL.txt. Preserve those notices in distribution and check embedded generated font/clock assets. The simple standalone Boker Tov icon was created for this project; font licenses do not cover other images, icons or models.
 
 ## Research references (not a claim of incorporated code)
 

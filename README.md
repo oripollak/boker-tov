@@ -8,7 +8,7 @@ Boker Tov means “Good Morning” in Hebrew.
 
 Personal project initiated and directed by [Ori Pollak](https://github.com/oripollak). Developed with extensive AI assistance.
 
-> Pre-release source candidate. Automated source, security, Python, firmware and clean Home Assistant checks passed on the tested runtime/assets. Physical acceptance and final rights review remain pending. See [VALIDATION.md](VALIDATION.md).
+> **Public beta v0.1.0-beta.1 — source only.** Automated source, security, Python, firmware and clean Home Assistant checks passed on the tested runtime/assets. The project owner reports both panels work well in regular household use; dedicated timing and disconnect tests were not independently repeated. Start with backups and the documented hardware target. See [VALIDATION.md](VALIDATION.md).
 
 Boker Tov – Family E-Ink Dashboard brings useful household information to two glanceable displays: one for children and one for adults. Home Assistant renders the board, ESPHome drives the display, and the clock can be refreshed independently of the rest of the screen.
 
@@ -50,6 +50,8 @@ Pixel frames use PackBits compression, Base64 and frame identifiers. The firmwar
 
 ## Getting started
 
+[Open Boker Tov in your Home Assistant Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=oripollak&repository=boker-tov&category=integration) (custom repository; administrator with a GitHub connection, beta version selection if needed). The Marketplace installs the Home Assistant integration only. The ESPHome firmware must be built and paired separately using the installation guide.
+
 Start with the [installation and backup guide](INSTALL.md) for one or both profiles. For a hardware-free demo, run the two renderer tools with the documented Python dependencies. They use fictional data and run offline.
 
 ## Privacy
@@ -66,7 +68,7 @@ Report bugs through GitHub Issues with sanitized logs only. Please do not includ
 
 Project creator is Ori Pollak, M.Sc. Physics, with a professional background in product and process engineering and R&D. [GitHub profile](https://github.com/oripollak)
 
-Boker Tov is an independent community project. [Licensing](LICENSE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+Boker Tov is an independent community project. Eligible original integration code is MIT; the C/C++ firmware is GPL-3.0-only and bundled fonts and third-party material retain their own notices. The root MIT license does not override those scopes. [Licensing](LICENSE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## Screenshots
 

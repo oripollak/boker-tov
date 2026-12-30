@@ -1,34 +1,60 @@
 # Validation and limits
 
-The runtime and assets in this pre-release candidate passed automated checks
-on December 4, 2026, with synthetic configurations and no household credentials.
+## Public beta v0.1.0-beta.1
+
+The corrected source baseline passed release gates on December 6, 2026 with synthetic configurations and no household credentials. It includes the revised RTC configuration for the children's kit and hassfest manifest key ordering.
 
 | Check | Result on tested runtime and assets |
 | --- | --- |
-| Source manifest | 117 content files verified |
+| Source manifest | 118 baseline files verified |
 | Secret scan | Gitleaks PASS |
-| Python | Full unit-test suite with pinned development dependencies and RAQM PASS |
+| Python | Full pinned host suite with Hebrew text support PASS |
 | Firmware | ESPHome 2026.11.0, children and parents builds PASS |
-| Home Assistant | Core 2026.11.2, three isolated profiles PASS |
-| C++ | Five programs, including all 720 child and 1,440 parent clock windows PASS |
+| Home Assistant | Core 2026.11.2, children-only, parents-only and both profiles PASS |
+| hassfest | Dedicated release repository PASS |
+| Final staged tree | All 122 manifest entries verified independently against downloaded GitHub bytes on December 30, 2026; SHA256SUMS also retrieved at the exact staged commit |
 
-Source manifest SHA256 of the runtime/asset baseline:
-27951b3aebca9b0d5835c36a76091dfc934828dc98b1f1f9455fc1a5fca4514c
+The original tested 118-entry manifest SHA-256 was
+`61bf04341495367b30cb57c7060f9030e4856e03913630d4135715afb403f62f`.
+The additional four files in the staged tree were one Marketplace validation
+workflow and three brand assets. Removing those four entries reconstructs
+the exact tested manifest hash. This release-preparation revision changes
+documentation, scoped license copies and validation workflow only; runtime
+and visual asset bytes are unchanged. Its current SHA256SUMS records all
+tracked content except itself.
 
-This documentation-only revision preserves every non-document file byte for
-byte. Its own SHA256SUMS describes the exact revised archive. Firmware binaries
-and private logs are not distributed. An automated pass does not prove physical
-panel behavior, battery life, live provider behavior or correct setup in every
-household. No claim of HACS catalog inclusion is made.
+## Household field evidence
 
-Before a hardware pilot: verify board revision, backups and recovery; test
-independent pairing, a full frame and matching ACK on both panels; inspect the
-physical display against the HA image; verify KEY1 in and out of scheduled hours,
-the children's natural battery wake and return to sleep, parents' disconnected
-clock and resynchronization, stale-source handling and battery reporting.
-Use separate test equipment/configuration where possible. Do not alter an
-existing installation without approval and a tested rollback.
+On December 6 the matching beta integration and both separately built
+firmwares were installed in a household. Both devices returned fresh battery
+samples and matching frame acknowledgements after approved updates; each
+responded to a daytime KEY1 request. The children's RTC source was subsequently
+updated, with a fresh battery sample and matching frame acknowledgement.
+The owner reported on December 30 that both displays are working well in
+regular use and approved moving forward with public beta. This is owner
+acceptance based on use, not a new independent instrumented test.
+Exact 06:00 natural battery wake and the return to deep sleep, the parents'
+clock during disconnected operation and reconnect accuracy, and specific
+out-of-hours KEY1 cases remain unverified on the exact candidate in a dedicated
+post-update observation. No comprehensive battery-life or all-households
+compatibility claim is made.
 
-Remaining manual gates: per-file rights and provenance review (including
-adapted text and external driver references), physical acceptance of the
-exact candidate and owner publication approval.
+Before unattended use on a new device: verify board revision, backups and
+recovery; test independent pairing, full frame and matching ACK; inspect the
+physical display; verify KEY1 during and outside scheduled hours, natural
+battery wake/return to sleep, disconnected clock and resynchronization,
+stale-source handling and battery reporting. Keep private credentials and
+device logs local. The Marketplace custom-repository install, upgrade and
+catalog inclusion are separately tracked, not established by the host tests.
+
+## Rights and release boundary
+
+The owner approved scoped MIT/GPL licensing and confirmed that the project's
+original material was created by or for him. The bundled font and third-party
+license notices were checked, and the partial-refresh driver was reviewed
+against its Waveshare and pinned ESPHome references. See LICENSE.md,
+THIRD_PARTY_NOTICES.md and CREDITS.md. This is a documented project review,
+not an independent legal certification. Cloud server code, third-party
+unverified enclosure files, built firmware, device secrets, private
+configuration and household logs are excluded. Synthetic screenshots are
+provided to demonstrate the software, not as physical test evidence.

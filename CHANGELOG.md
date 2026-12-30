@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0-beta.1 · Candidate
+## 0.1.0-beta.1 · Public beta
 
 - Separate children’s and parents’ Home Assistant profiles with a shared ESPHome driver, independent device mappings and encrypted OTA profiles.
 - Children’s weekly school notices include deduplication and ongoing holidays. The second forecast day appears after noon.
@@ -12,3 +12,4 @@
 - Synthetic previews regenerated using RAQM. Host checks are not a substitute for full firmware and clean HA validation.
 
 - Replaced two unverified Noto font binaries with exact official full static TTFs, regenerated clock assets and synthetic screenshots using pinned Pillow 13.0.0, and documented the approved mixed licensing policy.
+- Corrected the children's deep-sleep RTC clock source and fixed manifest key ordering; repeated automated release gates on the corrected source. Added scoped root licensing, Marketplace entry link and final integrity checks. See VALIDATION.md for field evidence and limitations.

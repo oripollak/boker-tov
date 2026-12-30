@@ -3,12 +3,35 @@ on:
   pull_request:
   push:
     branches: [main]
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify exact tracked source manifest
+        run: |
+          sha256sum --strict --check SHA256SUMS
+          python3 - <<'PY'
+          import pathlib, subprocess
+          lines = pathlib.Path("SHA256SUMS").read_text().splitlines()
+          listed = [line[66:] for line in lines]
+          tracked = set(subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")) - {"", "SHA256SUMS"}
+          assert len(listed) == len(set(listed)) and set(listed) == tracked, "Manifest does not cover exactly the tracked files"
+          PY
+      - name: Scan the exact source tree for secrets
+        run: |
+          snapshot="$(mktemp -d)"
+          git archive HEAD | tar -x -C "$snapshot"
+          docker run --rm -v "$snapshot:/src:ro" ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f dir /src --redact=100 --no-banner
   hassfest:
     runs-on: ubuntu-latest
     steps:
@@ -16,7 +39,6 @@ jobs:
         with:
           persist-credentials: false
       - uses: home-assistant/actions/hassfest@master
-
   hacs:
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest

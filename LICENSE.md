@@ -4,7 +4,7 @@ Boker Tov is a mixed-license project. The project owner's approved licensing
 policy applies to rights actually held in original project material; it
 does not relicense third-party materials.
 
-- Eligible original Home Assistant integration code, independent Python tools,
+- The root [LICENSE](LICENSE) is the MIT license for eligible original Home Assistant integration code, independent Python tools,
   tests, example configurations and documentation: [MIT](licenses/Boker-Tov-MIT.txt).
 - Original firmware C/C++ code under esphome/components/trmnl_clock_panel:
   [GPL-3.0-only](licenses/GPL-3.0-only.txt), respecting the actual upstream
@@ -22,6 +22,4 @@ does not relicense third-party materials.
   this software license, beyond rights already held or legally permitted uses.
 - Cloud Edition server code is not part of this source distribution.
 
-This private source candidate remains subject to provenance and rights
-review, hardware acceptance and separate publication approval. This document
-does not certify ownership of any third-party or AI-assisted material.
+The project owner approved this scope and confirmed that the original material was created by or for him. The third-party notices preserve the applicable upstream terms. See VALIDATION.md for the scope and limitations of the project review. This document does not certify ownership of any third-party or AI-assisted material.
