@@ -1,6 +1,6 @@
 # Third-party notices and licensing status
 
-The project owner approved Option B. See [LICENSE.md](LICENSE.md) for the scoped MIT/GPL policy. Third-party materials retain their own terms. The owner confirmed that original material was created by or for him and the partial-refresh driver was compared with its Waveshare and pinned ESPHome references before the public beta. This review is not an independent legal certification.
+The project owner approved Option B. See [LICENSE.md](LICENSE.md) for the scoped MIT/GPL policy. Third-party materials retain their own terms. The owner confirmed that original material was created by or for him and the partial-refresh driver was compared with its Waveshare and pinned ESPHome references before the public production release. This review is not an independent legal certification.
 
 | Material | How it is used | Evidence and terms |
 | --- | --- | --- |
@@ -37,4 +37,4 @@ Rubik a59aeb632df494345a542697c357f608875481b0,
 Rubik OFL 03af63b533942ef3bb9919f81138fde8824d4554.
 
 
-The bundled ESPHome license is also byte-identical to the upstream 2026.11.0 LICENSE (Git blob 215460a32c17c1b9a83c877c828e3ee7db512295). The ha-mashov v1.7.1 MIT attribution and the Waveshare V3.0 notice were checked against upstream text. The project owner has approved this licensing policy and source-only public beta. If a third-party rights concern is identified, report it through the project's security or issue-reporting channel for review and correction.
+The bundled ESPHome license is also byte-identical to the upstream 2026.11.0 LICENSE (Git blob 215460a32c17c1b9a83c877c828e3ee7db512295). The ha-mashov v1.7.1 MIT attribution and the Waveshare V3.0 notice were checked against upstream text. The project owner has approved this licensing policy and source-only public production release. If a third-party rights concern is identified, report it through the project's security or issue-reporting channel for review and correction.

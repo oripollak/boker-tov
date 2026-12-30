@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.0 · Production
+
+- First regular public release. The project owner designated the mature household implementation as production and selected the 3.x public version series to reflect its prior internal iterations; this is not a claim of three prior public releases.
+- Updated integration version metadata and bilingual installation/release documentation. The preceding public source beta remains in Git history; no functional runtime, firmware or graphic asset changes from that release.
+- See VALIDATION.md for automated and household evidence and the remaining compatibility limitations.
+
 ## 0.1.0-beta.1 · Public beta
 
 - Separate children’s and parents’ Home Assistant profiles with a shared ESPHome driver, independent device mappings and encrypted OTA profiles.

@@ -8,7 +8,7 @@ Boker Tov means “Good Morning” in Hebrew.
 
 Personal project initiated and directed by [Ori Pollak](https://github.com/oripollak). Developed with extensive AI assistance.
 
-> **Public beta v0.1.0-beta.1 — source only.** Automated source, security, Python, firmware and clean Home Assistant checks passed on the tested runtime/assets. The project owner reports both panels work well in regular household use; dedicated timing and disconnect tests were not independently repeated. Start with backups and the documented hardware target. See [VALIDATION.md](VALIDATION.md).
+> **Production release v3.0.0 — source only.** Automated source, security, Python, firmware and clean Home Assistant checks passed on the tested runtime/assets. The project owner confirms both profiles are stable in regular production use in his household. Dedicated timing and disconnect tests were not independently repeated. Start with backups and the documented hardware target. See [VALIDATION.md](VALIDATION.md).
 
 Boker Tov – Family E-Ink Dashboard brings useful household information to two glanceable displays: one for children and one for adults. Home Assistant renders the board, ESPHome drives the display, and the clock can be refreshed independently of the rest of the screen.
 
@@ -50,7 +50,7 @@ Pixel frames use PackBits compression, Base64 and frame identifiers. The firmwar
 
 ## Getting started
 
-[Open Boker Tov in your Home Assistant Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=oripollak&repository=boker-tov&category=integration) (custom repository; administrator with a GitHub connection, beta version selection if needed). The Marketplace installs the Home Assistant integration only. The ESPHome firmware must be built and paired separately using the installation guide.
+[Open Boker Tov in your Home Assistant Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=oripollak&repository=boker-tov&category=integration) (custom repository; administrator with a GitHub connection; select v3.0.0 if versions are listed). The Marketplace installs the Home Assistant integration only. The ESPHome firmware must be built and paired separately using the installation guide.
 
 Start with the [installation and backup guide](INSTALL.md) for one or both profiles. For a hardware-free demo, run the two renderer tools with the documented Python dependencies. They use fictional data and run offline.
 

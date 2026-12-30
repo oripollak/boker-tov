@@ -1,6 +1,6 @@
 # Validation and limits
 
-## Public beta v0.1.0-beta.1
+## Production release v3.0.0
 
 The corrected source baseline passed release gates on December 6, 2026 with synthetic configurations and no household credentials. It includes the revised RTC configuration for the children's kit and hassfest manifest key ordering.
 
@@ -18,10 +18,7 @@ The original tested 118-entry manifest SHA-256 was
 `61bf04341495367b30cb57c7060f9030e4856e03913630d4135715afb403f62f`.
 The additional four files in the staged tree were one Marketplace validation
 workflow and three brand assets. Removing those four entries reconstructs
-the exact tested manifest hash. This release-preparation revision changes
-documentation, scoped license copies and validation workflow only; runtime
-and visual asset bytes are unchanged. Its current SHA256SUMS records all
-tracked content except itself.
+the exact tested manifest hash. The initial public release-preparation revision added documentation, scoped license copies and a validation workflow. The production release changes only the integration version in manifest.json and release-facing documentation relative to the prior public beta. Runtime logic, firmware and visual asset bytes are unchanged. Its current SHA256SUMS records all tracked content except itself.
 
 ## Household field evidence
 
@@ -31,8 +28,7 @@ samples and matching frame acknowledgements after approved updates; each
 responded to a daytime KEY1 request. The children's RTC source was subsequently
 updated, with a fresh battery sample and matching frame acknowledgement.
 The owner reported on December 30 that both displays are working well in
-regular use and approved moving forward with public beta. This is owner
-acceptance based on use, not a new independent instrumented test.
+stable regular use, clarified that the current implementation is production, and designated the public release as v3.0.0. This is owner acceptance based on use, not a new independent instrumented test.
 Exact 06:00 natural battery wake and the return to deep sleep, the parents'
 clock during disconnected operation and reconnect accuracy, and specific
 out-of-hours KEY1 cases remain unverified on the exact candidate in a dedicated
